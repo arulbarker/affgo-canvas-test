@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '90';
+        const UPDATE_VERSION = '91';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '91',
+                dateId: 'November 2026',
+                dateEn: 'November 2026',
+                badgeKey: 'modal.fix-v91-badge',
+                badgeText: 'Update v91',
+                gradient: 'linear-gradient(135deg,#16a34a,#15803d)',
+                borderColor: '#16a34a',
+                icon: 'fa-language',
+                iconColor: '#16a34a',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v91-title-lang',
+                        titleText: 'Pilihan Produk & Kategori Ikut Bahasa',
+                        bodyKey: 'modal.fix-v91-body-lang',
+                        bodyText: 'Pilihan jenis produk di Sketsa ke Katalog, serta kategori dan target audiens di Ide Konten TikTok dan Deskripsi Produk, kini tampil dalam English atau Melayu sesuai bahasa yang dipilih. Hasil generate tidak berubah.'
+                    }
+                ]
+            },
             {
                 version: '90',
                 dateId: 'November 2026',
