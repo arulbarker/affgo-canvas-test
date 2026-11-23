@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '91';
+        const UPDATE_VERSION = '92';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '92',
+                dateId: 'November 2026',
+                dateEn: 'November 2026',
+                badgeKey: 'modal.fix-v92-badge',
+                badgeText: 'Update v92',
+                gradient: 'linear-gradient(135deg,#7c3aed,#5b21b6)',
+                borderColor: '#7c3aed',
+                icon: 'fa-microphone',
+                iconColor: '#7c3aed',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v92-title-vo',
+                        titleText: 'Riwayat Audio Voice Over Kini Awet',
+                        bodyKey: 'modal.fix-v92-body-vo',
+                        bodyText: 'Audio yang disimpan di Voice Over tetap bisa diputar dan di-download setelah aplikasi ditutup (10 terbaru, di perangkat ini). Satu klik download kini hanya menghasilkan satu file, dan pesan gagal menyebut penyebabnya.'
+                    }
+                ]
+            },
             {
                 version: '91',
                 dateId: 'November 2026',
@@ -13013,6 +13032,7 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
             const templateBtns = document.querySelectorAll('.vo-template-btn');
             const historyContainer = document.getElementById('vo-history-container');
             const historyList = document.getElementById('vo-history-list');
+            const historyWarning = document.getElementById('vo-history-warning');
             const clearHistoryBtn = document.getElementById('vo-clear-history-btn');
 
             const CHAR_LIMIT = 5000;
@@ -13048,10 +13068,95 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
             ];
 
             let selectedVoiceId = voices.length > 0 ? voices[0].id : null;
-            let currentPreviewAudio = null;
-            let audioHistory = JSON.parse(localStorage.getItem('voiceOverHistory') || '[]');
-            let currentAudioUrl = null;
-            let currentAudioText = '';
+            let stopPreview = null;
+            let audioHistory = [];
+            let currentAudio = null;
+
+            const VO_HISTORY_MAX = 10;
+            const VO_DB_NAME = 'affgo_vo_riwayat';
+            const VO_STORE = 'items';
+            let voDbPromise = null;
+
+            function voOpenDb() {
+                if (voDbPromise) return voDbPromise;
+                voDbPromise = new Promise((resolve, reject) => {
+                    if (!window.indexedDB) { reject(new Error('no-indexeddb')); return; }
+                    const req = window.indexedDB.open(VO_DB_NAME, 1);
+                    req.onupgradeneeded = () => {
+                        if (!req.result.objectStoreNames.contains(VO_STORE)) req.result.createObjectStore(VO_STORE, { keyPath: 'id' });
+                    };
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject(req.error);
+                });
+                return voDbPromise;
+            }
+            function voStore(mode, fn) {
+                return voOpenDb().then(db => new Promise((resolve, reject) => {
+                    const t = db.transaction(VO_STORE, mode);
+                    const out = fn(t.objectStore(VO_STORE));
+                    t.oncomplete = () => resolve(out ? out.result : undefined);
+                    t.onabort = t.onerror = () => reject(t.error);
+                }));
+            }
+            function releaseItem(item) {
+                if (item.url && item !== currentAudio) { URL.revokeObjectURL(item.url); item.url = null; }
+            }
+            function itemUrl(item) {
+                if (!item.url) item.url = URL.createObjectURL(item.blob);
+                return item.url;
+            }
+            function saveToDb(item) {
+                return voStore('readwrite', s => {
+                    s.put({ id: item.id, text: item.text, voiceName: item.voiceName, blob: item.blob });
+                    const keysReq = s.getAllKeys();
+                    keysReq.onsuccess = () => {
+                        const keys = keysReq.result || [];
+                        for (let i = 0; i < keys.length - VO_HISTORY_MAX; i++) s.delete(keys[i]);
+                    };
+                });
+            }
+            function setCurrentAudio(item) {
+                currentAudio = item;
+                const url = itemUrl(item);
+                audioPlayer.src = url;
+                audioPlayer.playbackRate = parseFloat(speedSlider.value);
+                downloadBtn.dataset.audioUrl = url;
+                downloadBtn.dataset.filename = `voice-over-${item.id}.wav`;
+            }
+            function showHistoryWarning(message) {
+                historyWarning.textContent = message || '';
+                historyWarning.classList.toggle('hidden', !message);
+            }
+            function formatHistoryTime(ts) {
+                const locale = window.tr3('id-ID', 'en-US', 'ms-MY');
+                return new Date(ts).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+            }
+            function voFailText(error) {
+                const status = error && error.status;
+                if (navigator.onLine === false || (error instanceof TypeError && !status)) {
+                    return window.tr3('Koneksi internet terputus saat membuat audio. Periksa koneksi lalu coba lagi.',
+                        'The internet connection dropped while creating the audio. Check your connection and try again.',
+                        'Sambungan internet terputus semasa menjana audio. Semak sambungan kemudian cuba lagi.');
+                }
+                if (status === 429) {
+                    return window.tr3('Batas pemakaian akun Google ini sedang habis. Tunggu beberapa menit lalu coba lagi, atau gunakan akun Google lain.',
+                        'This Google account has hit its usage limit for now. Wait a few minutes and try again, or use another Google account.',
+                        'Had penggunaan akaun Google ini sedang habis. Tunggu beberapa minit kemudian cuba lagi, atau guna akaun Google lain.');
+                }
+                if (status === 401 || status === 403) {
+                    return window.tr3('Akses ke Google AI ditolak. Buka ulang aplikasi dari link resminya, atau gunakan akun Google lain.',
+                        'Access to Google AI was denied. Reopen the app from its official link, or use another Google account.',
+                        'Akses ke Google AI ditolak. Buka semula aplikasi dari pautan rasminya, atau guna akaun Google lain.');
+                }
+                if (status >= 500) {
+                    return window.tr3('Server Google sedang sibuk. Tunggu sebentar lalu coba lagi.',
+                        'Google\'s server is busy right now. Wait a moment and try again.',
+                        'Pelayan Google sedang sibuk. Tunggu sebentar kemudian cuba lagi.');
+                }
+                return window.tr3('Audio gagal dibuat. Coba lagi; kalau tetap gagal, pendekkan teks atau ganti suaranya.',
+                    'The audio could not be created. Try again; if it keeps failing, shorten the text or pick another voice.',
+                    'Audio gagal dijana. Cuba lagi; jika masih gagal, pendekkan teks atau tukar suaranya.');
+            }
 
             // Text Templates
             templateBtns.forEach(btn => {
@@ -13075,10 +13180,11 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                     voiceItem.dataset.voiceId = voice.id;
                     if (index === 0) { voiceItem.classList.add('selected'); }
                     const nameAndGender = document.createElement('div');
-                    nameAndGender.innerHTML = `<span class="font-semibold text-gray-800">${voice.name}</span> <span class="text-xs text-gray-500 ml-2 px-2 py-1 bg-gray-200 rounded-full">${voice.gender}</span>`;
+                    nameAndGender.innerHTML = `<span class="font-semibold text-gray-800">${voice.name}</span> <span class="text-xs text-gray-500 ml-2 px-2 py-1 bg-gray-200 rounded-full" data-i18n="${voice.gender === 'Pria' ? 'vo.male' : 'vo.female'}">${voice.gender === 'Pria' ? window.tr3('Pria', 'Male', 'Lelaki') : window.tr3('Wanita', 'Female')}</span>`;
                     const previewButton = document.createElement('button');
                     previewButton.className = 'preview-btn text-gray-500 hover:text-blue-600 transition-colors p-1 rounded-full flex items-center justify-center';
-                    previewButton.title = `Pratinjau Suara ${voice.name}`;
+                    previewButton.title = `${window.tr3('Dengarkan contoh suara', 'Listen to voice sample', 'Dengar contoh suara')} ${voice.name}`;
+                    previewButton.setAttribute('aria-label', previewButton.title);
                     previewButton.dataset.voiceId = voice.id;
                     previewButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 pointer-events-none" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" /></svg>`;
                     voiceItem.append(nameAndGender, previewButton);
@@ -13095,29 +13201,37 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                 const previewBtn = e.target.closest('.preview-btn');
                 if (previewBtn) {
                     // Handle preview button click
-                    if (currentPreviewAudio) { currentPreviewAudio.pause(); }
+                    if (stopPreview) stopPreview();
                     const voiceId = previewBtn.dataset.voiceId;
                     const voice = voices.find(v => v.id === voiceId);
                     if (!voice) return;
 
                     const originalIcon = previewBtn.innerHTML;
+                    let stopped = false;
+                    let audio = null;
+                    const stop = () => {
+                        if (stopped) return;
+                        stopped = true;
+                        if (audio) audio.pause();
+                        previewBtn.innerHTML = originalIcon;
+                        previewBtn.disabled = false;
+                    };
+                    stopPreview = stop;
                     previewBtn.innerHTML = `<div class="preview-loader"></div>`;
                     previewBtn.disabled = true;
                     try {
                         const pitch = parseFloat(pitchSlider.value);
                         const volume = parseFloat(volumeSlider.value);
-                        const audioUrl = await generateSpeech(previewText, voice.id, pitch, volume);
-                        currentPreviewAudio = new Audio(audioUrl);
-                        currentPreviewAudio.play();
-                        currentPreviewAudio.onended = () => {
-                            previewBtn.innerHTML = originalIcon;
-                            previewBtn.disabled = false;
-                        };
+                        const blob = await generateSpeech(previewText, voice.id, pitch, volume);
+                        if (stopped) return;
+                        audio = new Audio(URL.createObjectURL(blob));
+                        audio.onended = stop;
+                        await audio.play();
                     } catch (error) {
+                        if (stopped) return;
                         console.error("Preview failed:", error);
-                        showError("Gagal membuat pratinjau.");
-                        previewBtn.innerHTML = originalIcon;
-                        previewBtn.disabled = false;
+                        stop();
+                        showError(voFailText(error));
                     }
                     return;
                 }
@@ -13156,10 +13270,11 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                 const text = textInput.value;
                 const count = text.length;
                 const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-                charCounter.textContent = `${count} / ${CHAR_LIMIT} characters`;
-                wordCounter.textContent = `${words} words`;
+                charCounter.textContent = `${count} / ${CHAR_LIMIT} ${window.tr3('karakter', 'characters', 'aksara')}`;
+                wordCounter.textContent = `${words} ${window.tr3('kata', 'words', 'perkataan')}`;
                 charCounter.classList.toggle('text-red-500', count > CHAR_LIMIT);
             });
+            textInput.dispatchEvent(new Event('input'));
 
             clearTextBtn.addEventListener('click', () => {
                 textInput.value = '';
@@ -13201,109 +13316,119 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                 audioDuration.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
             });
 
-            // Add to history button
-            addToHistoryBtn.addEventListener('click', () => {
-                if (currentAudioUrl && currentAudioText) {
-                    const historyItem = {
-                        id: Date.now(),
-                        text: currentAudioText.substring(0, 100) + (currentAudioText.length > 100 ? '...' : ''),
-                        voiceName: voices.find(v => v.id === selectedVoiceId)?.name || 'Unknown',
-                        audioUrl: currentAudioUrl,
-                        timestamp: new Date().toLocaleString()
-                    };
-                    audioHistory.unshift(historyItem);
-                    if (audioHistory.length > 10) audioHistory = audioHistory.slice(0, 10);
-                    localStorage.setItem('voiceOverHistory', JSON.stringify(audioHistory));
-                    renderHistory();
-                    // Show feedback
-                    addToHistoryBtn.innerHTML = '<i class="fas fa-check mr-2"></i>Saved!';
-                    setTimeout(() => {
-                        addToHistoryBtn.innerHTML = '<i class="fas fa-save"></i><span>Save to History</span>';
-                    }, 2000);
-                }
-            });
+            function showSaved(text) {
+                const icon = addToHistoryBtn.querySelector('i');
+                const label = addToHistoryBtn.querySelector('span');
+                icon.className = 'fas fa-check';
+                label.textContent = text;
+                setTimeout(() => {
+                    icon.className = 'fas fa-save';
+                    label.textContent = window.tr3('Simpan ke Riwayat', 'Save to History', 'Simpan ke Sejarah');
+                }, 2000);
+            }
 
-            // Clear history
-            clearHistoryBtn.addEventListener('click', () => {
-                if (confirm('Clear all audio history?')) {
-                    audioHistory = [];
-                    localStorage.removeItem('voiceOverHistory');
-                    renderHistory();
-                }
-            });
-
-            // Render history function
-            function renderHistory() {
-                if (audioHistory.length === 0) {
-                    historyContainer.classList.add('hidden');
+            addToHistoryBtn.addEventListener('click', async () => {
+                const item = currentAudio;
+                if (!item) return;
+                if (audioHistory.includes(item)) {
+                    showSaved(window.tr3('Sudah ada di riwayat', 'Already in history', 'Sudah ada dalam sejarah'));
                     return;
                 }
+                audioHistory.unshift(item);
+                audioHistory.splice(VO_HISTORY_MAX).forEach(releaseItem);
+                renderHistory();
+                try {
+                    await saveToDb(item);
+                    showHistoryWarning('');
+                    showSaved(window.tr3('Tersimpan!', 'Saved!', 'Disimpan!'));
+                } catch (error) {
+                    showHistoryWarning(window.tr3('Penyimpanan perangkat penuh atau diblokir browser. Audio ini hilang saat aplikasi ditutup, jadi download dulu ya.',
+                        'Device storage is full or blocked by the browser. This audio will be lost when the app closes, so please download it first.',
+                        'Storan peranti penuh atau disekat pelayar. Audio ini akan hilang apabila aplikasi ditutup, jadi muat turun dahulu.'));
+                }
+            });
 
-                historyContainer.classList.remove('hidden');
+            clearHistoryBtn.addEventListener('click', () => {
+                if (!window.confirm(window.tr3('Hapus semua riwayat audio di perangkat ini?', 'Delete all audio history on this device?', 'Padam semua sejarah audio pada peranti ini?'))) return;
+                audioHistory.forEach(releaseItem);
+                audioHistory = [];
+                voStore('readwrite', s => { s.clear(); }).catch(() => {});
+                showHistoryWarning('');
+                renderHistory();
+            });
+
+            function historyButton(id, action, icon, color, label) {
+                return `<button type="button" data-id="${id}" data-action="${action}" title="${label}" aria-label="${label}" class="history-btn ${color} p-2"><i class="fas ${icon}"></i></button>`;
+            }
+
+            function renderHistory() {
+                historyContainer.classList.toggle('hidden', audioHistory.length === 0);
                 historyList.innerHTML = '';
-
                 audioHistory.forEach((item) => {
-                    const historyItem = document.createElement('div');
-                    historyItem.className = 'bg-gradient-to-r from-purple-50 to-pink-50 p-3 rounded-lg border border-purple-200 hover:shadow-md transition-all';
-                    historyItem.innerHTML = `
-                        <div class="flex items-center justify-between">
-                            <div class="flex-1">
-                                <p class="text-sm font-semibold text-gray-800 truncate">${item.text}</p>
+                    const row = document.createElement('div');
+                    row.className = 'bg-gradient-to-r from-purple-50 to-pink-50 p-3 rounded-lg border border-purple-200 hover:shadow-md transition-all';
+                    row.innerHTML = `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <div class="flex-1 min-w-0">
+                                <p class="vo-history-text text-sm font-semibold text-gray-800 truncate"></p>
                                 <p class="text-xs text-gray-500 mt-1">
-                                    <i class="fas fa-microphone mr-1"></i>${item.voiceName} • ${item.timestamp}
+                                    <i class="fas fa-microphone mr-1"></i><span class="vo-history-meta"></span>
                                 </p>
                             </div>
-                            <div class="flex gap-2 ml-3">
-                                <button data-id="${item.id}" data-action="play" class="history-btn text-purple-600 hover:text-purple-800 p-2">
-                                    <i class="fas fa-play"></i>
-                                </button>
-                                <button data-id="${item.id}" data-action="download" class="history-btn text-green-600 hover:text-green-800 p-2">
-                                    <i class="fas fa-download"></i>
-                                </button>
-                                <button data-id="${item.id}" data-action="delete" class="history-btn text-red-600 hover:text-red-800 p-2">
-                                    <i class="fas fa-trash"></i>
-                                </button>
+                            <div class="flex gap-1 justify-end">
+                                ${historyButton(item.id, 'play', 'fa-play', 'text-purple-600 hover:text-purple-800', window.tr3('Putar', 'Play', 'Main'))}
+                                ${historyButton(item.id, 'download', 'fa-download', 'text-green-600 hover:text-green-800', window.tr3('Download', 'Download', 'Muat turun'))}
+                                ${historyButton(item.id, 'delete', 'fa-trash', 'text-red-600 hover:text-red-800', window.tr3('Hapus', 'Delete', 'Padam'))}
                             </div>
                         </div>
                     `;
-                    historyList.appendChild(historyItem);
-                });
-
-                // History button event delegation (works on desktop & mobile)
-                historyList.addEventListener('click', async (e) => {
-                    e.stopPropagation();
-
-                    const btn = e.target.closest('.history-btn');
-                    if (!btn) return;
-
-                    const id = parseInt(btn.dataset.id);
-                    const action = btn.dataset.action;
-                    const item = audioHistory.find(h => h.id === id);
-                    if (!item) return;
-
-                    if (action === 'play') {
-                        audioPlayer.src = item.audioUrl;
-                        audioPlayer.play();
-                        resultContainer.classList.remove('hidden');
-                        audioContainer.classList.remove('hidden');
-                        loaderContainer.classList.add('hidden');
-                        errorMessage.classList.add('hidden');
-                    } else if (action === 'download') {
-                        if (window.downloadDataURINew) {
-                            await window.downloadDataURINew(item.audioUrl, `voice-over-${id}.wav`);
-                        } else if (window.downloadImage) {
-                            await window.downloadImage(item.audioUrl, `voice-over-${id}.wav`);
-                        }
-                    } else if (action === 'delete') {
-                        audioHistory = audioHistory.filter(h => h.id !== id);
-                        localStorage.setItem('voiceOverHistory', JSON.stringify(audioHistory));
-                        renderHistory();
-                    }
+                    row.querySelector('.vo-history-text').textContent = item.text;
+                    row.querySelector('.vo-history-meta').textContent = `${item.voiceName} \u2022 ${formatHistoryTime(item.id)}`;
+                    historyList.appendChild(row);
                 });
             }
 
-            // Initial render of history
-            renderHistory();
+            historyList.addEventListener('click', async (e) => {
+                e.stopPropagation();
+
+                const btn = e.target.closest('.history-btn');
+                if (!btn) return;
+
+                const id = parseInt(btn.dataset.id, 10);
+                const action = btn.dataset.action;
+                const item = audioHistory.find(h => h.id === id);
+                if (!item) return;
+
+                if (action === 'play') {
+                    setCurrentAudio(item);
+                    resultContainer.classList.remove('hidden');
+                    audioContainer.classList.remove('hidden');
+                    loaderContainer.classList.add('hidden');
+                    errorMessage.classList.add('hidden');
+                    audioPlayer.play().catch(() => {});
+                } else if (action === 'download') {
+                    const url = itemUrl(item);
+                    if (window.downloadDataURINew) {
+                        await window.downloadDataURINew(url, `voice-over-${id}.wav`);
+                    } else if (window.downloadImage) {
+                        await window.downloadImage(url, `voice-over-${id}.wav`);
+                    }
+                } else if (action === 'delete') {
+                    audioHistory = audioHistory.filter(h => h.id !== id);
+                    releaseItem(item);
+                    voStore('readwrite', s => { s.delete(id); }).catch(() => {});
+                    renderHistory();
+                }
+            });
+
+            try { localStorage.removeItem('voiceOverHistory'); } catch (e) {}
+            voStore('readonly', s => s.getAll()).then(items => {
+                const known = new Set(audioHistory.map(h => h.id));
+                audioHistory = audioHistory.concat((items || []).filter(h => !known.has(h.id)))
+                    .sort((a, b) => b.id - a.id)
+                    .slice(0, VO_HISTORY_MAX);
+                renderHistory();
+            }).catch(() => {});
 
             // Core Functions
             function base64ToArrayBuffer(base64) {
@@ -13342,14 +13467,17 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                     const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
                     if (!response.ok) {
                         if (response.status === 429 && retries > 0) { await new Promise(r => setTimeout(r, delay)); return generateSpeech(text, voiceId, pitch, volume, retries - 1, delay * 2); }
-                        const errorBody = await response.json(); throw new Error(`API Error: ${response.status} - ${errorBody.error.message}`);
+                        const errorBody = await response.json().catch(() => null);
+                        const apiError = new Error(`API Error: ${response.status} - ${errorBody?.error?.message || ''}`);
+                        apiError.status = response.status;
+                        throw apiError;
                     }
                     const result = await response.json();
                     const part = result?.candidates?.[0]?.content?.parts?.[0];
                     if (part?.inlineData?.data) {
-                        const sampleRate = parseInt(part.inlineData.mimeType.match(/rate=(\d+)/)[1], 10) || 24000;
+                        const sampleRate = parseInt((part.inlineData.mimeType || '').match(/rate=(\d+)/)?.[1], 10) || 24000;
                         const pcmData = base64ToArrayBuffer(part.inlineData.data);
-                        return URL.createObjectURL(pcmToWav(pcmData, sampleRate));
+                        return pcmToWav(pcmData, sampleRate);
                     } else { throw new Error("Tidak ada data audio yang diterima."); }
                 } catch (error) { console.error("API call failed:", error); throw error; }
             }
@@ -13358,11 +13486,11 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                 const styleText = styleInput.value.trim();
 
                 if (!mainText) {
-                    showError('Mohon masukkan teks terlebih dahulu.');
+                    showError(window.tr3('Mohon masukkan teks terlebih dahulu.', 'Please enter some text first.', 'Sila masukkan teks dahulu.'));
                     return;
                 }
                 if (mainText.length > CHAR_LIMIT) {
-                    showError(`Teks melebihi batas ${CHAR_LIMIT} karakter.`);
+                    showError(window.tr3(`Teks melebihi batas ${CHAR_LIMIT} karakter.`, `The text exceeds the ${CHAR_LIMIT}-character limit.`, `Teks melebihi had ${CHAR_LIMIT} aksara.`));
                     return;
                 }
 
@@ -13376,25 +13504,23 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                 try {
                     const pitch = parseFloat(pitchSlider.value);
                     const volume = parseFloat(volumeSlider.value);
-                    const audioUrl = await generateSpeech(finalText, selectedVoiceId, pitch, volume);
+                    const voiceId = selectedVoiceId;
+                    const blob = await generateSpeech(finalText, voiceId, pitch, volume);
 
-                    // Store for history
-                    currentAudioUrl = audioUrl;
-                    currentAudioText = mainText;
-
-                    // Set audio player
-                    audioPlayer.src = audioUrl;
-                    audioPlayer.playbackRate = parseFloat(speedSlider.value);
-
-                    // Set download button
-                    downloadBtn.dataset.audioUrl = audioUrl;
-                    downloadBtn.dataset.filename = `voice-over-${Date.now()}.wav`;
+                    const previous = currentAudio;
+                    setCurrentAudio({
+                        id: Date.now(),
+                        text: mainText.substring(0, 100) + (mainText.length > 100 ? '...' : ''),
+                        voiceName: voices.find(v => v.id === voiceId)?.name || 'Unknown',
+                        blob
+                    });
+                    if (previous && !audioHistory.includes(previous)) releaseItem(previous);
 
                     // Show audio container
                     audioContainer.classList.remove('hidden');
 
                 } catch (error) {
-                    showError(`Terjadi kesalahan: ${error.message}`);
+                    showError(voFailText(error));
                 } finally {
                     setLoadingState(false);
                 }

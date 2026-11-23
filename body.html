@@ -10,7 +10,7 @@
         <!-- Floating badge top-right -->
         <div style="position:absolute;top:16px;right:16px;background:linear-gradient(135deg,#ea580c,#c2410c);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(234,88,12,0.4);z-index:1;" data-i18n="login.badge-features">90+ FITUR &#x26A1;</div>
         <!-- Floating version badge top-left (auto-sync dari UPDATE_VERSION via JS) -->
-        <div id="login-version-badge" style="position:absolute;top:16px;left:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(22,163,74,0.4);z-index:1;">V91</div>
+        <div id="login-version-badge" style="position:absolute;top:16px;left:16px;background:linear-gradient(135deg,#16a34a,#15803d);color:white;font-size:0.75rem;font-weight:700;padding:5px 12px;border-radius:14px;box-shadow:0 4px 12px rgba(22,163,74,0.4);z-index:1;">V92</div>
         <div class="login-box">
             <!-- AG Logo badge -->
             <div style="background:linear-gradient(135deg,#16a34a,#15803d);width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:1.35rem;font-weight:900;color:white;box-shadow:0 6px 18px rgba(22,163,74,0.4);">AG</div>
@@ -55,7 +55,7 @@
         <button type="button" id="mobile-drawer-toggle" aria-label="Buka menu" aria-expanded="false">
             <i class="fas fa-bars"></i>
         </button>
-        <h1><i class="fas fa-magic"></i> Affiliate Go Foto Studio <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-2 py-1 rounded-full">V91</span></h1>
+        <h1><i class="fas fa-magic"></i> Affiliate Go Foto Studio <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-2 py-1 rounded-full">V92</span></h1>
     </div>
     <div id="a2hs-banner" class="a2hs-banner" role="region" aria-label="Pasang di layar utama">
         <i class="fas fa-mobile-screen-button a2hs-icon"></i>
@@ -76,7 +76,7 @@
                 </h1>
                 <p class="text-xs text-gray-500 mt-1">by Arul CG</p>
                 <div class="mt-2">
-                    <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-3 py-1 rounded-full font-semibold shadow-lg">V91</span>
+                    <span class="text-xs bg-gradient-to-r from-green-600 to-emerald-700 text-white px-3 py-1 rounded-full font-semibold shadow-lg">V92</span>
                 </div>
                 <div class="lang-dropdown mt-2" id="lang-dropdown-desktop">
                     <button type="button" class="lang-dd-btn" aria-haspopup="listbox" aria-expanded="false">
@@ -16595,8 +16595,8 @@
                         </div>
                         <textarea id="vo-text-input" rows="6" class="w-full p-4 border-2 border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-green-500 transition-all bg-gray-50 font-mono text-sm" data-i18n-placeholder="vo.text-placeholder" placeholder="Contoh: Halo semuanya! Hari ini kita akan membahas penemuan terbaru di dunia sains..."></textarea>
                         <div class="flex justify-between items-center mt-2">
-                            <div class="text-xs text-gray-500" id="vo-char-counter">0 / 5000 characters</div>
-                            <div class="text-xs text-gray-500" id="vo-word-counter">0 words</div>
+                            <div class="text-xs text-gray-500" id="vo-char-counter">0 / 5000 karakter</div>
+                            <div class="text-xs text-gray-500" id="vo-word-counter">0 kata</div>
                         </div>
                     </div>
                     <div>
@@ -16611,7 +16611,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="vo.voice-label">Pilih Suara:</label>
-                        <div id="vo-voice-list" class="space-y-2 max-h-48 overflow-y-auto border rounded-lg p-2 bg-gray-50"></div>
+                        <div id="vo-voice-list" class="space-y-2 max-h-64 overflow-y-auto border rounded-lg p-2 bg-gray-50"></div>
                     </div>
                     <!-- Advanced Audio Controls -->
                     <div class="bg-gradient-to-r from-green-50 to-pink-50 rounded-xl p-5 border-2 border-green-200">
@@ -16691,7 +16691,7 @@
                         <div class="loader">
                             <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
                         </div>
-                        <p class="ml-4 text-gray-700 font-semibold text-lg" data-i18n="vo.loading">Generating audio...</p>
+                        <p class="ml-4 text-gray-700 font-semibold text-lg" data-i18n="vo.loading">Membuat audio...</p>
                     </div>
 
                     <!-- Audio Player -->
@@ -16699,7 +16699,7 @@
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
                                 <i class="fas fa-check-circle text-green-500"></i>
-                                <span data-i18n="vo.success">Audio Generated Successfully</span>
+                                <span data-i18n="vo.success">Audio berhasil dibuat</span>
                             </h3>
                             <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-semibold" id="vo-audio-duration">0:00</span>
                         </div>
@@ -16717,7 +16717,7 @@
                             </button>
                             <button id="vo-add-to-history-btn" class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-bold py-3 px-6 rounded-lg shadow-lg transform hover:scale-105 transition-all inline-flex items-center justify-center gap-2">
                                 <i class="fas fa-save"></i>
-                                <span data-i18n="vo.save-history">Save to History</span>
+                                <span data-i18n="vo.save-history">Simpan ke Riwayat</span>
                             </button>
                         </div>
                     </div>
@@ -16731,13 +16731,15 @@
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
                             <i class="fas fa-history text-green-600"></i>
-                            <span data-i18n="vo.history-title">Audio History</span>
+                            <span data-i18n="vo.history-title">Riwayat Audio</span>
                         </h3>
-                        <button id="vo-clear-history-btn" class="text-xs text-red-500 hover:text-red-700 font-semibold">
-                            <i class="fas fa-trash mr-1"></i><span data-i18n="vo.clear-all">Clear All</span>
+                        <button id="vo-clear-history-btn" class="text-sm text-red-500 hover:text-red-700 font-semibold whitespace-nowrap">
+                            <i class="fas fa-trash mr-1"></i><span data-i18n="vo.clear-all">Hapus Semua</span>
                         </button>
                     </div>
-                    <div id="vo-history-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
+                    <p class="text-sm text-gray-500 mb-3" data-i18n="vo.history-note">Maksimal 10 audio terbaru, tersimpan di perangkat ini.</p>
+                    <p id="vo-history-warning" class="hidden text-sm text-red-600 font-semibold mb-3"></p>
+                    <div id="vo-history-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
                 </div>
             </div>
 
@@ -20332,7 +20334,7 @@
     <button id="update-info-btn" class="text-white rounded-full w-16 h-16 flex items-center justify-center shadow-xl relative" style="background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);">
         <div class="flex flex-col items-center leading-none pointer-events-none">
             <i class="fas fa-bolt text-sm"></i>
-            <span class="text-xs font-bold mt-0.5">V91</span>
+            <span class="text-xs font-bold mt-0.5">V92</span>
         </div>
         <span class="update-notif-dot"></span>
     </button>

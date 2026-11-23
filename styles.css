@@ -1068,6 +1068,13 @@
         #content-voice-over .history-btn i {
             pointer-events: none;
         }
+        #content-voice-over .history-btn, #content-voice-over .preview-btn,
+        #vo-copy-text-btn, #vo-clear-text-btn, #vo-open-guidance-btn,
+        #vo-close-guidance-btn, #vo-clear-history-btn {
+            min-width: 44px; min-height: 44px; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+        }
+        #vo-open-guidance-btn svg { flex-shrink: 0; }
         #content-voice-over .preview-loader {
             width: 16px; height: 16px; border: 2px solid #9ca3af;
             border-top-color: #2563eb; border-radius: 50%;
@@ -11093,6 +11100,7 @@
             background-image: none;
             color: #e2e8f0;
         }
+        html.dark #content-voice-over .voice-item.selected { background-color: #1e3a8a; border-color: #3b82f6; box-shadow: 0 0 0 2px #1d4ed8; }
         /* Area upload (global + per-tab ID pakai background terang) — butuh !important lawan ID */
         html.dark .file-input-label {
             background: linear-gradient(135deg, #1b273c 0%, #16233a 100%) !important;
