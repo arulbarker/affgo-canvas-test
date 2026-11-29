@@ -776,6 +776,9 @@
                 'login.no-access-cta': '\uD83D\uDED2 Belum punya akses? Beli di sini \u2192',
                 'login.inapp-hint': '\u26A0\uFE0F Kamu membuka dari aplikasi TikTok/Instagram/Facebook/WhatsApp. Kalau gagal masuk, ketuk menu \u22EE lalu pilih "Buka di Chrome/Safari".',
                 // Modal Update Terbaru — keys badge + body untuk versi current.
+                'modal.fix-v93-badge': 'Update v93',
+                'modal.fix-v93-title-copy': 'Teks Hasil AI Tidak Lagi Tercampur Bahasa',
+                'modal.fix-v93-body-copy': 'Di mode English/Melayu, caption, deskripsi, ide konten, dan naskah buatan AI tetap utuh seperti aslinya (sebelumnya kata seperti "Foto", "dan", "Klik" ikut berubah ke Inggris saat pindah menu). Teks yang kamu salin kini sama persis dengan hasil AI.',
                 'modal.fix-v92-badge': 'Update v92',
                 'modal.fix-v92-title-vo': 'Riwayat Audio Voice Over Kini Awet',
                 'modal.fix-v92-body-vo': 'Audio yang disimpan di Voice Over tetap bisa diputar dan di-download setelah aplikasi ditutup (10 terbaru, di perangkat ini). Satu klik download kini hanya menghasilkan satu file, dan pesan gagal menyebut penyebabnya.',
@@ -1022,7 +1025,7 @@
                 'modal.fix-v31-body-ruangsaku': 'Tab Ruang Saku sekarang punya halaman penjelasan singkat fitur Rindu (AI keuangan) + tombol langsung ke RuangSaku.com. Lebih nyaman dipakai di HP — tinggal klik dan terbuka di tab browser.',
                 'modal.fix-v31-title-telegram': 'Tombol Telegram di Pojok Layar',
                 'modal.fix-v31-body-telegram': 'Tombol bundar Telegram sekarang ada di pojok kanan bawah aplikasi. Sekali klik langsung join grup Telegram Affiliate Go — tempat update fitur, tips, dan tanya jawab dengan komunitas.',
-                'modal.title-v27': '\u26a1 Update Terbaru \u2014 Versi 92',
+                'modal.title-v27': '\u26a1 Update Terbaru \u2014 Versi 93',
                 'ui.logout': 'Logout',
                 'main.welcome-title': 'Selamat Datang',
                 'main.welcome-subtitle': 'Semua kebutuhan kreasi foto AI Anda dalam satu tempat.',
@@ -3760,6 +3763,9 @@
                 'login.no-access-cta': '\uD83D\uDED2 No access yet? Buy here \u2192',
                 'login.inapp-hint': '\u26A0\uFE0F You opened this inside TikTok/Instagram/Facebook/WhatsApp. If login fails, tap the \u22EE menu and choose "Open in Chrome/Safari".',
                 // Modal Update Terbaru — keys badge + body untuk versi current.
+                'modal.fix-v93-badge': 'Update v93',
+                'modal.fix-v93-title-copy': 'AI Result Text No Longer Gets Mixed Languages',
+                'modal.fix-v93-body-copy': 'In English/Malay mode, AI-written captions, descriptions, content ideas, and scripts now stay exactly as generated (before, words like "Foto", "dan", "Klik" were swapped to English when you switched menus). The text you copy now matches the AI result exactly.',
                 'modal.fix-v92-badge': 'Update v92',
                 'modal.fix-v92-title-vo': 'Voice Over Audio History Now Lasts',
                 'modal.fix-v92-body-vo': 'Audio you save in Voice Over can still be played and downloaded after closing the app (10 latest, on this device). One download click now gives exactly one file, and error messages state the cause.',
@@ -4006,7 +4012,7 @@
                 'modal.fix-v31-body-ruangsaku': 'Ruang Saku tab now has a brief intro page for Rindu (AI finance buddy) + direct button to RuangSaku.com. Smoother mobile experience — one click and it opens in a browser tab.',
                 'modal.fix-v31-title-telegram': 'Telegram Button at Screen Corner',
                 'modal.fix-v31-body-telegram': 'Round Telegram button is now at the bottom-right corner of the app. One click jumps directly to the Affiliate Go Telegram group — for feature updates, tips, and Q&A with the community.',
-                'modal.title-v27': '\u26a1 Latest Update \u2014 Version 92',
+                'modal.title-v27': '\u26a1 Latest Update \u2014 Version 93',
                 'ui.logout': 'Logout',
                 'main.welcome-title': 'Welcome',
                 'main.welcome-subtitle': 'All your AI photo creation needs in one place.',
@@ -6711,6 +6717,8 @@
                 'sk.pt-skirt': 'Skirt',
                 'sk.pt-hat': 'Topi/Songkok',
                 'sk.pt-kids': 'Pakaian Kanak-kanak',
+                'modal.fix-v93-title-copy': 'Teks Hasil AI Tidak Lagi Bercampur Bahasa',
+                'modal.fix-v93-body-copy': 'Dalam mod English/Melayu, kapsyen, penerangan, idea kandungan dan skrip buatan AI kekal seperti asalnya (sebelum ini perkataan seperti "Foto", "dan", "Klik" ikut bertukar ke Inggeris apabila bertukar menu). Teks yang anda salin kini sama dengan hasil AI.',
                 'modal.fix-v92-title-vo': 'Sejarah Audio Voice Over Kini Kekal',
                 'modal.fix-v92-body-vo': 'Audio yang disimpan di Voice Over masih boleh dimainkan dan dimuat turun selepas aplikasi ditutup (10 terkini, pada peranti ini). Satu klik muat turun kini hanya menghasilkan satu fail, dan mesej gagal menyatakan puncanya.',
                 'modal.fix-v91-body-lang': 'Pilihan jenis produk di Sketsa ke Katalog, serta kategori dan sasaran audiens di Idea Kandungan TikTok dan Deskripsi Produk, kini dipaparkan dalam English atau Melayu mengikut bahasa yang dipilih. Hasil generate tidak berubah.',
@@ -8159,6 +8167,7 @@
                     if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA' || t === 'CODE') return NodeFilter.FILTER_REJECT;
                     // Skip if parent already handled by data-i18n system
                     if (p.hasAttribute && (p.hasAttribute('data-i18n') || p.hasAttribute('data-i18n-html') || p.hasAttribute('data-i18n-cat'))) return NodeFilter.FILTER_REJECT;
+                    if (p.closest && p.closest('[data-no-i18n], .whitespace-pre-wrap')) return NodeFilter.FILTER_REJECT;
                     return NodeFilter.FILTER_ACCEPT;
                 }
             });

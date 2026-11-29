@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '92';
+        const UPDATE_VERSION = '93';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '93',
+                dateId: 'November 2026',
+                dateEn: 'November 2026',
+                badgeKey: 'modal.fix-v93-badge',
+                badgeText: 'Update v93',
+                gradient: 'linear-gradient(135deg,#0d9488,#0f766e)',
+                borderColor: '#0d9488',
+                icon: 'fa-language',
+                iconColor: '#0d9488',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v93-title-copy',
+                        titleText: 'Teks Hasil AI Tidak Lagi Tercampur Bahasa',
+                        bodyKey: 'modal.fix-v93-body-copy',
+                        bodyText: 'Di mode English/Melayu, caption, deskripsi, ide konten, dan naskah buatan AI tetap utuh seperti aslinya (sebelumnya kata seperti "Foto", "dan", "Klik" ikut berubah ke Inggris saat pindah menu). Teks yang kamu salin kini sama persis dengan hasil AI.'
+                    }
+                ]
+            },
             {
                 version: '92',
                 dateId: 'November 2026',
@@ -13370,7 +13389,7 @@ This is NOT an AI render - this is a REAL professional wedding photograph with n
                     row.innerHTML = `
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                             <div class="flex-1 min-w-0">
-                                <p class="vo-history-text text-sm font-semibold text-gray-800 truncate"></p>
+                                <p class="vo-history-text text-sm font-semibold text-gray-800 truncate" data-no-i18n></p>
                                 <p class="text-xs text-gray-500 mt-1">
                                     <i class="fas fa-microphone mr-1"></i><span class="vo-history-meta"></span>
                                 </p>
