@@ -705,7 +705,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // --- UPDATE INFO BUTTON LOGIC ---
     (function() {
-        const UPDATE_VERSION = '93';
+        const UPDATE_VERSION = '94';
         // Badge versi di halaman login — auto-sync, tidak perlu bump manual
         (function() {
             var lvb = document.getElementById('login-version-badge');
@@ -718,6 +718,25 @@ document.addEventListener('DOMContentLoaded', () => {
         // Releases history — newest first. Max 3 displayed in modal.
         // Saat user bilang "rilis" untuk versi baru: prepend entry baru di sini, geser yang lain ke bawah, drop entry ke-4.
         const RELEASES = [
+            {
+                version: '94',
+                dateId: 'Desember 2026',
+                dateEn: 'December 2026',
+                badgeKey: 'modal.fix-v94-badge',
+                badgeText: 'Update v94',
+                gradient: 'linear-gradient(135deg,#16a34a,#15803d)',
+                borderColor: '#16a34a',
+                icon: 'fa-microphone',
+                iconColor: '#16a34a',
+                items: [
+                    {
+                        titleKey: 'modal.fix-v94-title-vo',
+                        titleText: 'Panduan Gaya Bicara Voice Over Ikut Bahasa',
+                        bodyKey: 'modal.fix-v94-body-vo',
+                        bodyText: 'Di mode English/Melayu, jendela Panduan Gaya Bicara di Voice Over kini tampil penuh dalam bahasa pilihanmu: contoh emosi, nada, peran, dan tips. Di mode Indonesia, label "Quick Templates" dan "Advanced Controls" kini jadi "Template Cepat" dan "Kontrol Lanjutan".'
+                    }
+                ]
+            },
             {
                 version: '93',
                 dateId: 'November 2026',
